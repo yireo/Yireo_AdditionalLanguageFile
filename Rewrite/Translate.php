@@ -3,9 +3,62 @@ declare(strict_types=1);
 
 namespace Yireo\AdditionalLanguageFile\Rewrite;
 
+use Magento\Framework\App\Language\Dictionary;
+use Magento\Framework\App\RequestInterface;
+use Magento\Framework\App\ScopeResolverInterface;
+use Magento\Framework\App\State;
+use Magento\Framework\Cache\FrontendInterface;
+use Magento\Framework\File\Csv;
+use Magento\Framework\Filesystem;
+use Magento\Framework\Filesystem\DriverInterface;
+use Magento\Framework\Locale\ResolverInterface;
+use Magento\Framework\Module\Dir\Reader;
+use Magento\Framework\Module\ModuleList;
+use Magento\Framework\Translate\ResourceInterface;
+use Magento\Framework\View\DesignInterface;
+use Magento\Framework\View\FileSystem as ViewFileSystem;
+use Yireo\AdditionalLanguageFile\Util\LocaleValidator;
+
 class Translate extends \Magento\Framework\Translate
 {
-    private const LOCALE_PATTERN = '/^[a-z]{2,3}(_[A-Za-z0-9]{2,4}){0,2}$/';
+    private LocaleValidator $localeValidator;
+
+    public function __construct(
+        DesignInterface $viewDesign,
+        FrontendInterface $cache,
+        ViewFileSystem $viewFileSystem,
+        ModuleList $moduleList,
+        Reader $modulesReader,
+        ScopeResolverInterface $scopeResolver,
+        ResourceInterface $translate,
+        ResolverInterface $locale,
+        State $appState,
+        Filesystem $filesystem,
+        RequestInterface $request,
+        Csv $csvParser,
+        Dictionary $packDictionary,
+        ?DriverInterface $fileDriver = null,
+        ?LocaleValidator $localeValidator = null
+    ) {
+        parent::__construct(
+            $viewDesign,
+            $cache,
+            $viewFileSystem,
+            $moduleList,
+            $modulesReader,
+            $scopeResolver,
+            $translate,
+            $locale,
+            $appState,
+            $filesystem,
+            $request,
+            $csvParser,
+            $packDictionary,
+            $fileDriver
+        );
+
+        $this->localeValidator = $localeValidator ?? new LocaleValidator();
+    }
 
     /**
      * @return $this
@@ -15,7 +68,7 @@ class Translate extends \Magento\Framework\Translate
         parent::_loadThemeTranslation();
 
         $locale = (string)$this->getLocale();
-        if (!preg_match(self::LOCALE_PATTERN, $locale)) {
+        if (!$this->localeValidator->isValid($locale)) {
             return $this;
         }
 

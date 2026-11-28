@@ -8,6 +8,7 @@ use Magento\Framework\Translate;
 use Magento\Framework\TranslateInterface;
 use PHPUnit\Framework\TestCase;
 use Yireo\AdditionalLanguageFile\Rewrite\Translate as RewriteTranslate;
+use Yireo\AdditionalLanguageFile\Util\LocaleValidator;
 use Yireo\IntegrationTestHelper\Test\Integration\Traits\AssertModuleIsEnabled;
 use Yireo\IntegrationTestHelper\Test\Integration\Traits\AssertModuleIsRegistered;
 use Yireo\IntegrationTestHelper\Test\Integration\Traits\AssertModuleIsRegisteredForReal;
@@ -30,5 +31,10 @@ class ModuleTest extends TestCase
         $objectManager = ObjectManager::getInstance();
         $this->assertInstanceOf(RewriteTranslate::class, $objectManager->get(TranslateInterface::class));
         $this->assertInstanceOf(RewriteTranslate::class, $objectManager->get(Translate::class));
+    }
+
+    public function testIfLocaleValidatorIsAvailable(): void
+    {
+        $this->assertInstanceOf(LocaleValidator::class, ObjectManager::getInstance()->get(LocaleValidator::class));
     }
 }
