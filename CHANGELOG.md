@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.3] - 03 December 2026
+### Fixed
+- Locale codes ending in a newline are now rejected when looking up an additional language file.
+
 ## [0.1.2] - 25 November 2026
 ### Removed
 - Dropped support for PHP 8.1 and older; the module now requires PHP 8.2 up to 8.5
